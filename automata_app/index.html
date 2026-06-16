@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Automata App — TBA Toolkit</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="brand-mark">
+                <svg viewBox="0 0 24 24" fill="none">
+        <circle cx="6" cy="12" r="3" stroke="#061218" stroke-width="2"/>
+        <circle cx="18" cy="12" r="3" stroke="#061218" stroke-width="2"/>
+        <circle cx="18" cy="12" r="1.5" fill="#061218"/>
+        <path d="M9 12h6" stroke="#061218" stroke-width="2" stroke-linecap="round"/>
+        <path d="M13 10l2 2-2 2" stroke="#061218" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+            </div>
+            <h1>automata<em>_app</em></h1>
+        </div>
+        <div class="tagline">TBA toolkit · DFA <span>·</span> NFA <span>·</span> Regex <span>·</span> Minimize <span>·</span> Equivalence</div>
+    </header>
+
+    <nav class="tabs" id="tabs">
+        <button data-tab="dfa" class="active"><span class="num">01</span>DFA Simulator</button>
+        <button data-tab="regex"><span class="num">02</span>Regex → NFA</button>
+        <button data-tab="minimize"><span class="num">03</span>DFA Minimizer</button>
+        <button data-tab="equiv"><span class="num">04</span>DFA Equivalence</button>
+        <button data-tab="help"></span>Bantuan</button>
+    </nav>
+
+    <main>
+
+        <!-- TAB 1: DFA SIMULATOR -->
+        <section class="tab-content" data-tab="dfa">
+            <div class="tab-intro">
+                <h2>DFA Simulator</h2>
+                <p>Definisikan sebuah Deterministic Finite Automaton, lalu uji string apakah diterima atau tidak. Diagram dan tabel transisi otomatis ter-render.</p>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title"><span class="dot"></span>
+                    <h3>Definisi DFA</h3><span class="pill">5-tuple</span></div>
+                <div class="grid-2">
+                    <div>
+                        <div class="row">
+                            <label>States <span class="req">*</span></label>
+                            <input type="text" id="dfa-states" placeholder="contoh: q0, q1, q2">
+                            <div class="chips" id="dfa-states-chips"></div>
+                        </div>
+                        <div class="row">
+                            <label>Alfabet <span class="req">*</span></label>
+                            <input type="text" id="dfa-alphabet" placeholder="contoh: 0, 1">
+                            <div class="chips" id="dfa-alphabet-chips"></div>
+                        </div>
+                        <div class="row">
+                            <label>Start State <span class="req">*</span></label>
+                            <input type="text" id="dfa-start" placeholder="contoh: q0">
+                        </div>
+                        <div class="row">
+                            <label>Accept States <span class="req">*</span></label>
+                            <input type="text" id="dfa-accept" placeholder="contoh: q2">
+                            <div class="chips" id="dfa-accept-chips"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="row">
+                            <label>Transisi · <code class="inline-code">from,symbol,to</code> per baris</label>
+                            <textarea id="dfa-trans" rows="11" placeholder="q0,0,q0&#10;q0,1,q1&#10;q1,0,q0&#10;q1,1,q2&#10;..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn" data-action="dfa-render">Render Diagram</button>
+                    <button class="btn secondary" data-action="dfa-example">Load Contoh</button>
+                    <button class="btn secondary" data-action="dfa-clear">Kosongkan</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title"><span class="dot"></span>
+                    <h3>Visualisasi</h3>
+                </div>
+                <div class="diagram-wrap">
+                    <svg class="diagram" id="dfa-svg"></svg>
+                    <div class="diagram-empty" id="dfa-empty">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 12h6M14 10l2 2-2 2"/></svg> Belum ada DFA — isi form di atas lalu klik Render
+                    </div>
+                </div>
+                <div id="dfa-table"></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title"><span class="dot"></span>
+                    <h3>Uji String</h3>
+                </div>
+                <div class="row">
+                    <label>Input String (kosongkan untuk ε)</label>
+                    <input type="text" id="dfa-input" placeholder="contoh: 0011">
+                </div>
+                <div class="btn-row">
+                    <button class="btn" data-action="dfa-test">Jalankan Test</button>
+                </div>
+                <div id="dfa-result"></div>
+            </div>
+        </section>
+
+        <!--  TAB 2: REGEX → NFA  -->
+        <section class="tab-content" data-tab="regex" hidden>
+            <div class="tab-intro">
+                <h2>Regex → NFA</h2>
+                <p>Konversi regular expression menjadi NFA menggunakan Thompson's construction. Operator yang didukung: <code class="inline-code-warm">|  *  +  ?  ( )</code> dan konkatenasi implisit.</p>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title"><span class="dot"></span>
+                    <h3>Regular Expression</h3>
+                </div>
+                <div class="row">
+                    <input type="text" id="regex-input" placeholder="contoh: (a|b)*abb" class="big-input">
+                </div>
+                <div class="btn-row">
+                    <button class="btn" data-action="regex-build">Generate NFA</button>
+                    <button class="btn secondary" data-action="regex-ex1">Contoh: (a|b)*abb</button>
+                    <button class="btn secondary" data-action="regex-ex2">Contoh: (0|1)*0(0|1)</button>
+                    <button class="btn secondary" data-action="regex-ex3">Contoh: a(b|c)+d?</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title"><span class="dot"></span>
+                    <h3>NFA Hasil</h3><span class="pill">Thompson's Construction</span></div>
+                <div class="diagram-wrap">
+                    <svg class="diagram tall" id="regex-svg"></svg>
+                    <div class="diagram-empty" id="regex-empty">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 12h6M14 10l2 2-2 2"/></svg> Masukkan regex lalu klik Generate NFA
+                    </div>
+                </div>
+                <div id="regex-info"></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title"><span class="dot"></span>
+                    <h3>Uji String</h3>
+                </div>
+                <div class="row">
+                    <label>Input String</label>
+                    <input type="text" id="regex-test" placeholder="contoh: aabb">
+                </div>
+                <div class="btn-row">
+                    <button class="btn" data-action="regex-test">Jalankan Test</button>
+                </div>
+                <div id="regex-result"></div>
+            </div>
+        </section>
+
+        <!--  TAB 3: MINIMIZER  -->
+        <section class="tab-content" data-tab="minimize" hidden>
+            <div class="tab-intro">
+                <h2>DFA Minimizer</h2>
+                <p>Reduksi sebuah DFA menjadi bentuk minimal dengan algoritma <em>partition refinement</em>. State-state yang ekuivalen akan digabungkan ke dalam satu kelas.</p>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title"><span class="dot"></span>
+                    <h3>Input DFA</h3>
+                </div>
+                <div class="grid-2">
+                    <div>
+                        <div class="row"><label>States <span class="req">*</span></label><input type="text" id="min-states" placeholder="A, B, C, D, E, F">
+                            <div class="chips" id="min-states-chips"></div>
+                        </div>
+                        <div class="row"><label>Alfabet <span class="req">*</span></label><input type="text" id="min-alphabet" placeholder="0, 1">
+                            <div class="chips" id="min-alphabet-chips"></div>
+                        </div>
+                        <div class="row"><label>Start State <span class="req">*</span></label><input type="text" id="min-start" placeholder="A"></div>
+                        <div class="row"><label>Accept States <span class="req">*</span></label><input type="text" id="min-accept" placeholder="C, D, E">
+                            <div class="chips" id="min-accept-chips"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="row">
+                            <label>Transisi</label>
+                            <textarea id="min-trans" rows="14" placeholder="A,0,B&#10;A,1,C&#10;B,0,A&#10;B,1,D&#10;..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn" data-action="min-run">Minimize</button>
+                    <button class="btn secondary" data-action="min-example">Load Contoh</button>
+                    <button class="btn secondary" data-action="min-clear">Kosongkan</button>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-title"><span class="dot"></span>
+                    <h3>Hasil</h3>
+                </div>
+                <div id="min-info"></div>
+                <div class="grid-2 spaced">
+                    <div>
+                        <p class="sub-h">DFA Asli</p>
+                        <div class="diagram-wrap"><svg class="diagram medium" id="min-svg-orig"></svg>
+                            <div class="diagram-empty" id="min-empty-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 12h6"/></svg>Belum di-minimize</div>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="sub-h">DFA Minimal</p>
+                        <div class="diagram-wrap"><svg class="diagram medium" id="min-svg-new"></svg>
+                            <div class="diagram-empty" id="min-empty-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/><path d="M9 12h6"/></svg>Belum di-minimize</div>
+                        </div>
+                    </div>
+                </div>
+                <div id="min-tables"></div>
+            </div>
+        </section>
+
+        <!--  TAB 4: EQUIVALENCE  -->
+        <section class="tab-content" data-tab="equiv" hidden>
+            <div class="tab-intro">
+                <h2>DFA Equivalence</h2>
+                <p>Bandingkan dua DFA. Aplikasi akan melakukan <em>simultaneous BFS</em> pada pasangan state untuk mendeteksi apakah keduanya menerima bahasa yang sama.</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="panel">
+                    <div class="panel-title"><span class="dot"></span>
+                        <h3>DFA #1</h3>
+                    </div>
+                    <div class="row"><label>States <span class="req">*</span></label><input type="text" id="eq1-states" placeholder="p0, p1">
+                        <div class="chips" id="eq1-states-chips"></div>
+                    </div>
+                    <div class="row"><label>Alfabet <span class="req">*</span></label><input type="text" id="eq1-alphabet" placeholder="a, b">
+                        <div class="chips" id="eq1-alphabet-chips"></div>
+                    </div>
+                    <div class="row"><label>Start</label><input type="text" id="eq1-start" placeholder="p0"></div>
+                    <div class="row"><label>Accept</label><input type="text" id="eq1-accept" placeholder="p1">
+                        <div class="chips" id="eq1-accept-chips"></div>
+                    </div>
+                    <div class="row"><label>Transisi</label><textarea id="eq1-trans" rows="6" placeholder="p0,a,p1&#10;p0,b,p0&#10;..."></textarea></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-title"><span class="dot"></span>
+                        <h3>DFA #2</h3>
+                    </div>
+                    <div class="row"><label>States <span class="req">*</span></label><input type="text" id="eq2-states" placeholder="r0, r1, r2">
+                        <div class="chips" id="eq2-states-chips"></div>
+                    </div>
+                    <div class="row"><label>Alfabet <span class="req">*</span></label><input type="text" id="eq2-alphabet" placeholder="a, b">
+                        <div class="chips" id="eq2-alphabet-chips"></div>
+                    </div>
+                    <div class="row"><label>Start</label><input type="text" id="eq2-start" placeholder="r0"></div>
+                    <div class="row"><label>Accept</label><input type="text" id="eq2-accept" placeholder="r1, r2">
+                        <div class="chips" id="eq2-accept-chips"></div>
+                    </div>
+                    <div class="row"><label>Transisi</label><textarea id="eq2-trans" rows="6" placeholder="r0,a,r1&#10;r0,b,r0&#10;..."></textarea></div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="btn-row">
+                    <button class="btn" data-action="eq-check">Cek Ekuivalensi</button>
+                    <button class="btn secondary" data-action="eq-example">Load Contoh</button>
+                    <button class="btn secondary" data-action="eq-clear">Kosongkan</button>
+                </div>
+                <div id="eq-result"></div>
+                <div class="grid-2 spaced">
+                    <div>
+                        <p class="sub-h">DFA #1</p>
+                        <div class="diagram-wrap"><svg class="diagram short" id="eq-svg-1"></svg>
+                            <div class="diagram-empty" id="eq-empty-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/></svg>Belum dirender</div>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="sub-h">DFA #2</p>
+                        <div class="diagram-wrap"><svg class="diagram short" id="eq-svg-2"></svg>
+                            <div class="diagram-empty" id="eq-empty-2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="12" r="3"/></svg>Belum dirender</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!--  HELP  -->
+        <section class="tab-content" data-tab="help" hidden>
+            <div class="tab-intro">
+                <h2>Bantuan & Format Input</h2>
+                <p>Panduan singkat untuk format input dan algoritma yang dipakai aplikasi ini.</p>
+            </div>
+
+            <div class="grid-2">
+                <div class="help-card">
+                    <h4>Format DFA</h4>
+                    <ul>
+                        <li><b>States</b> &amp; <b>Alfabet</b>: dipisahkan koma. Contoh: <code>q0, q1, q2</code></li>
+                        <li><b>Transisi</b>: satu per baris, format <code>from,symbol,to</code></li>
+                        <li>DFA harus <b>complete</b> — tiap (state, symbol) wajib punya transisi</li>
+                        <li>Whitespace di sekitar koma diabaikan</li>
+                    </ul>
+                </div>
+                <div class="help-card">
+                    <h4>Operator Regex</h4>
+                    <ul>
+                        <li><code>*</code> — Kleene star (0 atau lebih)</li>
+                        <li><code>+</code> — satu atau lebih</li>
+                        <li><code>?</code> — optional (0 atau 1)</li>
+                        <li><code>|</code> — alternation (or)</li>
+                        <li><code>( )</code> — grouping</li>
+                        <li>Konkatenasi implisit (tanpa simbol)</li>
+                    </ul>
+                </div>
+                <div class="help-card">
+                    <h4>Algoritma</h4>
+                    <ul>
+                        <li>DFA simulation: simple state transition</li>
+                        <li>Regex → NFA: <b>Thompson's construction</b></li>
+                        <li>NFA testing: <b>epsilon-closure</b> + subset move</li>
+                        <li>Minimization: <b>partition refinement</b> + unreachable state removal</li>
+                        <li>Equivalence: <b>simultaneous BFS</b> pada pasangan state</li>
+                    </ul>
+                </div>
+                <div class="help-card">
+                    <h4>Tips</h4>
+                    <ul>
+                        <li>Klik tombol <b>Load Contoh</b> di tiap tab untuk lihat input valid</li>
+                        <li>Chip biru menampilkan parsing real-time dari input kamu</li>
+                        <li>Untuk string kosong (ε), biarkan field input kosong</li>
+                        <li>Accept state ditandai lingkaran ganda di diagram</li>
+                        <li>Start state ditandai panah dari luar (warna oranye)</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
