@@ -8,7 +8,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="src/css/base.css">
+    <link rel="stylesheet" href="src/css/layout.css">
+    <link rel="stylesheet" href="src/css/components.css">
+    <link rel="stylesheet" href="src/css/diagram.css">
 </head>
 
 <body>
@@ -34,12 +37,12 @@
         <button data-tab="regex"><span class="num">02</span>Regex → NFA</button>
         <button data-tab="minimize"><span class="num">03</span>DFA Minimizer</button>
         <button data-tab="equiv"><span class="num">04</span>DFA Equivalence</button>
-        <button data-tab="help"></span>Bantuan</button>
+        <button data-tab="help">Bantuan</button>
     </nav>
 
     <main>
 
-        <!-- TAB 1: DFA SIMULATOR -->
+        <!-- ================== TAB 1: DFA SIMULATOR ================== -->
         <section class="tab-content" data-tab="dfa">
             <div class="tab-intro">
                 <h2>DFA Simulator</h2>
@@ -113,7 +116,7 @@
             </div>
         </section>
 
-        <!--  TAB 2: REGEX → NFA  -->
+        <!-- ================== TAB 2: REGEX → NFA ================== -->
         <section class="tab-content" data-tab="regex" hidden>
             <div class="tab-intro">
                 <h2>Regex → NFA</h2>
@@ -162,7 +165,7 @@
             </div>
         </section>
 
-        <!--  TAB 3: MINIMIZER  -->
+        <!-- ================== TAB 3: MINIMIZER ================== -->
         <section class="tab-content" data-tab="minimize" hidden>
             <div class="tab-intro">
                 <h2>DFA Minimizer</h2>
@@ -223,7 +226,7 @@
             </div>
         </section>
 
-        <!--  TAB 4: EQUIVALENCE  -->
+        <!-- ================== TAB 4: EQUIVALENCE ================== -->
         <section class="tab-content" data-tab="equiv" hidden>
             <div class="tab-intro">
                 <h2>DFA Equivalence</h2>
@@ -290,7 +293,7 @@
             </div>
         </section>
 
-        <!--  HELP  -->
+        <!-- ================== HELP ================== -->
         <section class="tab-content" data-tab="help" hidden>
             <div class="tab-intro">
                 <h2>Bantuan & Format Input</h2>
@@ -343,7 +346,15 @@
 
     </main>
 
-    <script src="app.js"></script>
+    <!-- Load order matters: utilities → shared modules → tabs → main -->
+    <script src="src/js/utils.js"></script>
+    <script src="src/js/chips.js"></script>
+    <script src="src/js/diagram.js"></script>
+    <script src="src/js/dfa-simulator.js"></script>
+    <script src="src/js/regex-nfa.js"></script>
+    <script src="src/js/minimizer.js"></script>
+    <script src="src/js/equivalence.js"></script>
+    <script src="src/js/main.js"></script>
 </body>
 
 </html>
